@@ -1,0 +1,15 @@
+name: verify-fp8e4b15-13123
+on: push
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q triton pytest
+      - name: before (release as published)
+        run: python -m pytest -q verify/test_fp8e4b15.py -p no:cacheprovider 2>&1 | tail -15 || true
+      - run: python verify/patch.py
+      - name: after (patched)
+        run: python -m pytest -q verify/test_fp8e4b15.py -p no:cacheprovider
